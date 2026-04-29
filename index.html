@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>100-Day Challenge</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+  :root {
+    --bg: #0a0a0a;
+    --surface: #141414;
+    --surface2: #1e1e1e;
+    --accent: #ff4d00;
+    --accent2: #ffb800;
+    --green: #00e676;
+    --text: #f0f0f0;
+    --muted: #666;
+    --border: #2a2a2a;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    padding: 16px;
+  }
+
+  h1, h2, h3 { font-family: 'Bebas Neue', sans-serif; letter-spacing: 1px; }
+
+  /* Header */
+  .header {
+    text-align: center;
+    padding: 24px 0 16px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 20px;
+  }
+  .header h1 { font-size: 3rem; color: var(--accent); line-height: 1; }
+  .header .sub { color: var(--muted); font-size: 0.85rem; margin-top: 4px; }
+  .header .dates { font-size: 0.8rem; color: var(--accent2); margin-top: 6px; font-weight: 500; }
+
+  /* Stats Bar */
+  .stats-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+  .stat {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 8px;
+    text-align: center;
+  }
+  .stat-num { font-family: 'Bebas Neue', sans-serif; font-size: 2rem; color: var(--accent); line-height: 1; }
+  .stat-label { font-size: 0.7rem; color: var(--muted); margin-top: 2px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  /* Progress Bar */
+  .progress-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 20px;
+  }
+  .progress-label { font-size: 0.75rem; color: var(--muted); margin-bottom: 8px; display: flex; justify-content: space-between; }
+  .progress-bar { background: var(--border); border-radius: 999px; height: 10px; overflow: hidden; }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 999px;
+    transition: width 0.5s ease;
+  }
+
+  /* Sections */
+  .section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 14px;
+    overflow: hidden;
+  }
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    background: var(--surface2);
+    cursor: pointer;
+    user-select: none;
+  }
+  .section-icon { font-size: 1.2rem; }
+  .section-title { font-family: 'Bebas Neue', sans-serif; font-size: 1.2rem; color: var(--accent2); letter-spacing: 1px; }
+  .section-badge { margin-left: auto; font-size: 0.7rem; color: var(--muted); }
+  .section-arrow { color: var(--muted); font-size: 0.8rem; transition: transform 0.2s; }
+  .section.collapsed .section-arrow { transform: rotate(-90deg); }
+  .section-body { padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+  .section.collapsed .section-body { display: none; }
+
+  /* Tasks */
+  .task {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    background: var(--bg);
+    border-radius: 8px;
+    border: 1px solid transparent;
+    transition: border-color 0.2s;
+    cursor: pointer;
+  }
+  .task:active { background: #1a1a1a; }
+  .task.done { border-color: var(--green); }
+  .task.done .task-text { text-decoration: line-through; color: var(--muted); }
+  .checkbox {
+    width: 22px; height: 22px;
+    border: 2px solid var(--border);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.2s;
+    font-size: 0.85rem;
+  }
+  .task.done .checkbox { background: var(--green); border-color: var(--green); color: #000; }
+  .task-text { font-size: 0.85rem; line-height: 1.3; flex: 1; }
+  .task-note { font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
+
+  /* Day Grid */
+  .day-grid-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 14px;
+  }
+  .day-grid-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 10px;
+  }
+  .day-grid-title { font-family: 'Bebas Neue', sans-serif; font-size: 1.1rem; color: var(--accent2); }
+  .day-grid-legend { font-size: 0.65rem; color: var(--muted); display: flex; gap: 10px; }
+  .legend-item { display: flex; align-items: center; gap: 4px; }
+  .legend-dot { width: 8px; height: 8px; border-radius: 2px; }
+
+  .day-grid {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    gap: 4px;
+  }
+  .day-cell {
+    aspect-ratio: 1;
+    border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.55rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.1s;
+    border: 1px solid transparent;
+    color: var(--muted);
+    background: var(--surface2);
+  }
+  .day-cell:active { transform: scale(0.9); }
+  .day-cell.today { border-color: var(--accent2); color: var(--accent2); }
+  .day-cell.full { background: var(--accent); color: #fff; border-color: transparent; }
+  .day-cell.partial { background: #2a2a00; border-color: var(--accent2); color: var(--accent2); }
+  .day-cell.missed { background: #1a0000; border-color: #440000; color: #660000; }
+  .day-cell.future { opacity: 0.3; cursor: default; }
+
+  /* Journal */
+  .journal-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 14px;
+  }
+  .journal-title { font-family: 'Bebas Neue', sans-serif; font-size: 1.1rem; color: var(--accent2); margin-bottom: 10px; }
+  .journal-field { margin-bottom: 8px; }
+  .journal-label { font-size: 0.7rem; color: var(--accent); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+  textarea {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.8rem;
+    padding: 8px 10px;
+    resize: none;
+    outline: none;
+    line-height: 1.5;
+  }
+  textarea:focus { border-color: var(--accent2); }
+
+  /* Numbers */
+  .numbers-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 14px;
+  }
+  .numbers-title { font-family: 'Bebas Neue', sans-serif; font-size: 1.1rem; color: var(--accent2); margin-bottom: 10px; }
+  .number-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .number-label { font-size: 0.8rem; flex: 1; }
+  .number-input {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 6px 10px;
+    width: 80px;
+    outline: none;
+    text-align: center;
+  }
+  .number-input:focus { border-color: var(--accent); }
+
+  /* Save Button */
+  .save-btn {
+    width: 100%;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 14px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.2rem;
+    letter-spacing: 1px;
+    cursor: pointer;
+    margin-bottom: 30px;
+    transition: opacity 0.2s;
+  }
+  .save-btn:active { opacity: 0.8; }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--green);
+    color: #000;
+    padding: 10px 20px;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.85rem;
+    transition: transform 0.3s ease;
+    z-index: 999;
+    white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* Week Review */
+  .week-section { margin-bottom: 8px; }
+  .week-q { font-size: 0.75rem; color: var(--muted); margin-bottom: 4px; }
+
+  .rating-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+  .rating-btn {
+    width: 32px; height: 32px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--muted);
+    font-size: 0.75rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+  }
+  .rating-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  /* Day selector */
+  .day-selector {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+  }
+  .day-selector label { font-size: 0.75rem; color: var(--muted); }
+  .day-selector select {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 6px;
+    padding: 5px 8px;
+    font-size: 0.85rem;
+    font-family: 'DM Sans', sans-serif;
+    outline: none;
+    flex: 1;
+  }
+  .day-selector select:focus { border-color: var(--accent); }
+
+  .two-day-rule {
+    background: #1a0a00;
+    border: 1px solid #441a00;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 0.75rem;
+    color: #ff8c42;
+    text-align: center;
+    margin-bottom: 14px;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>100 DAYS</h1>
+  <div class="sub">Nagpur Edition · Don't Break The Chain</div>
+  <div class="dates">📅 Apr 29, 2026 → Aug 7, 2026</div>
+</div>
+
+<div class="stats-bar">
+  <div class="stat">
+    <div class="stat-num" id="statDay">1</div>
+    <div class="stat-label">Current Day</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num" id="statStreak">0</div>
+    <div class="stat-label">🔥 Streak</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num" id="statDone">0</div>
+    <div class="stat-label">Days Done</div>
+  </div>
+</div>
+
+<div class="progress-wrap">
+  <div class="progress-label">
+    <span>Overall Progress</span>
+    <span id="progressPct">0%</span>
+  </div>
+  <div class="progress-bar">
+    <div class="progress-fill" id="progressFill" style="width:0%"></div>
+  </div>
+</div>
+
+<!-- Day selector -->
+<div class="day-selector">
+  <label>Logging for:</label>
+  <select id="daySelect"></select>
+</div>
+
+<!-- BODY -->
+<div class="section" id="sec-body">
+  <div class="section-header" onclick="toggleSection('body')">
+    <span class="section-icon">💪</span>
+    <span class="section-title">BODY — 15 min</span>
+    <span class="section-badge" id="badge-body">0/4</span>
+    <span class="section-arrow">▼</span>
+  </div>
+  <div class="section-body">
+    <div class="task" onclick="toggleTask('body','pushups')">
+      <div class="checkbox" id="chk-body-pushups">✓</div>
+      <div>
+        <div class="task-text">80 Pushups</div>
+        <div class="task-note">Target Day 100: 100 reps</div>
+      </div>
+    </div>
+    <div class="task" onclick="toggleTask('body','pullups')">
+      <div class="checkbox" id="chk-body-pullups">✓</div>
+      <div>
+        <div class="task-text">30 Pullups</div>
+        <div class="task-note">Target Day 100: 40 reps</div>
+      </div>
+    </div>
+    <div class="task" onclick="toggleTask('body','run')">
+      <div class="checkbox" id="chk-body-run">✓</div>
+      <div>
+        <div class="task-text">3km Run/Walk</div>
+      </div>
+    </div>
+    <div class="task" onclick="toggleTask('body','diet')">
+      <div class="checkbox" id="chk-body-diet">✓</div>
+      <div>
+        <div class="task-text">1 Bowl Dal Khichdi + 200g Dahi</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SKILL -->
+<div class="section" id="sec-skill">
+  <div class="section-header" onclick="toggleSection('skill')">
+    <span class="section-icon">💻</span>
+    <span class="section-title">SKILL — 15 min</span>
+    <span class="section-badge" id="badge-skill">0/2</span>
+    <span class="section-arrow">▼</span>
+  </div>
+  <div class="section-body">
+    <div class="task" onclick="toggleTask('skill','coding')">
+      <div class="checkbox" id="chk-skill-coding">✓</div>
+      <div>
+        <div class="task-text">15 min coding on FitTrack app</div>
+      </div>
+    </div>
+    <div class="task" onclick="toggleTask('skill','github')">
+      <div class="checkbox" id="chk-skill-github">✓</div>
+      <div>
+        <div class="task-text">Push code to GitHub</div>
+        <div class="task-note">Once per week is enough</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MIND -->
+<div class="section" id="sec-mind">
+  <div class="section-header" onclick="toggleSection('mind')">
+    <span class="section-icon">🧠</span>
+    <span class="section-title">MIND — 15 min</span>
+    <span class="section-badge" id="badge-mind">0/3</span>
+    <span class="section-arrow">▼</span>
+  </div>
+  <div class="section-body">
+    <div class="task" onclick="toggleTask('mind','read')">
+      <div class="checkbox" id="chk-mind-read">✓</div>
+      <div>
+        <div class="task-text">5 pages business book or 1 video</div>
+      </div>
+    </div>
+    <div class="task" onclick="toggleTask('mind','journal')">
+      <div class="checkbox" id="chk-mind-journal">✓</div>
+      <div>
+        <div class="task-text">Write 3-line journal entry</div>
+        <div class="task-note">Built / Learned / Tomorrow</div>
+      </div>
+    </div>
+    <div class="task" onclick="toggleTask('mind','noreels')">
+      <div class="checkbox" id="chk-mind-noreels">✓</div>
+      <div>
+        <div class="task-text">No Instagram/Reels before 8pm ✅</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLEEP -->
+<div class="section" id="sec-sleep">
+  <div class="section-header" onclick="toggleSection('sleep')">
+    <span class="section-icon">😴</span>
+    <span class="section-title">SLEEP</span>
+    <span class="section-badge" id="badge-sleep">0/1</span>
+    <span class="section-arrow">▼</span>
+  </div>
+  <div class="section-body">
+    <div class="task" onclick="toggleTask('sleep','hrs')">
+      <div class="checkbox" id="chk-sleep-hrs">✓</div>
+      <div>
+        <div class="task-text">7.5 Hours Sleep</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- JOURNAL -->
+<div class="journal-wrap">
+  <div class="journal-title">📝 Today's Journal</div>
+  <div class="journal-field">
+    <div class="journal-label">✅ Built</div>
+    <textarea id="j-built" rows="2" placeholder="What did you build or do today?"></textarea>
+  </div>
+  <div class="journal-field">
+    <div class="journal-label">💡 Learned</div>
+    <textarea id="j-learned" rows="2" placeholder="What did you learn?"></textarea>
+  </div>
+  <div class="journal-field">
+    <div class="journal-label">🎯 Tomorrow</div>
+    <textarea id="j-tomorrow" rows="2" placeholder="What's the plan for tomorrow?"></textarea>
+  </div>
+</div>
+
+<!-- NUMBERS -->
+<div class="numbers-wrap">
+  <div class="numbers-title">📊 Today's Numbers</div>
+  <div class="number-row">
+    <span class="number-label">Pushups done</span>
+    <input type="number" class="number-input" id="num-pushups" placeholder="80" min="0">
+  </div>
+  <div class="number-row">
+    <span class="number-label">Pullups done</span>
+    <input type="number" class="number-input" id="num-pullups" placeholder="30" min="0">
+  </div>
+  <div class="number-row">
+    <span class="number-label">3km time (min)</span>
+    <input type="number" class="number-input" id="num-run" placeholder="25" min="0">
+  </div>
+</div>
+
+<!-- WEEK REVIEW (Saturday only hint) -->
+<div class="section" id="sec-week">
+  <div class="section-header" onclick="toggleSection('week')">
+    <span class="section-icon">📅</span>
+    <span class="section-title">WEEK REVIEW</span>
+    <span class="section-badge">Saturday</span>
+    <span class="section-arrow">▼</span>
+  </div>
+  <div class="section-body">
+    <div class="week-section">
+      <div class="week-q">What did I build this week?</div>
+      <textarea id="week-built" rows="2" placeholder="..."></textarea>
+    </div>
+    <div class="week-section">
+      <div class="week-q">What was hard? What's the fix?</div>
+      <textarea id="week-hard" rows="2" placeholder="..."></textarea>
+    </div>
+    <div class="week-section">
+      <div class="week-q">Rate discipline 1-10:</div>
+      <div class="rating-row" id="ratingRow"></div>
+    </div>
+  </div>
+</div>
+
+<div class="two-day-rule">
+  ⚠️ <strong>2-Day Rule:</strong> Missed 1 day? Do 15min bodywork next day. Missed 2 days in a row? Reset to Day 1. No excuses.
+</div>
+
+<button class="save-btn" onclick="saveDay()">✅ SAVE TODAY</button>
+
+<!-- DAY GRID -->
+<div class="day-grid-wrap">
+  <div class="day-grid-header">
+    <div class="day-grid-title">100 Day Chain</div>
+    <div class="day-grid-legend">
+      <span class="legend-item"><span class="legend-dot" style="background:var(--accent)"></span> Full</span>
+      <span class="legend-item"><span class="legend-dot" style="background:#2a2a00;border:1px solid var(--accent2)"></span> Partial</span>
+      <span class="legend-item"><span class="legend-dot" style="background:#1a0000"></span> Missed</span>
+    </div>
+  </div>
+  <div class="day-grid" id="dayGrid"></div>
+</div>
+
+<div class="toast" id="toast">Saved! Keep going 🔥</div>
+
+<script>
+const START = new Date('2026-04-29');
+const TOTAL = 100;
+
+function getDay(d) {
+  const diff = Math.floor((d - START) / 86400000);
+  return Math.min(Math.max(diff + 1, 1), TOTAL);
+}
+
+function getTodayDay() {
+  const now = new Date();
+  now.setHours(0,0,0,0);
+  return getDay(now);
+}
+
+function getKey(day) { return `100day_d${day}`; }
+
+function loadDay(day) {
+  try { return JSON.parse(localStorage.getItem(getKey(day)) || 'null'); } catch { return null; }
+}
+
+function saveData(day, data) {
+  localStorage.setItem(getKey(day), JSON.stringify(data));
+}
+
+// Build day selector
+const daySelect = document.getElementById('daySelect');
+const todayDay = getTodayDay();
+for (let i = 1; i <= Math.min(todayDay, TOTAL); i++) {
+  const opt = document.createElement('option');
+  const d = new Date(START); d.setDate(d.getDate() + i - 1);
+  opt.value = i;
+  opt.textContent = `Day ${i} — ${d.toDateString()}`;
+  if (i === todayDay) opt.selected = true;
+  daySelect.appendChild(opt);
+}
+
+// Rating buttons
+const ratingRow = document.getElementById('ratingRow');
+for (let i = 1; i <= 10; i++) {
+  const btn = document.createElement('button');
+  btn.className = 'rating-btn';
+  btn.textContent = i;
+  btn.dataset.val = i;
+  btn.onclick = function() {
+    document.querySelectorAll('.rating-btn').forEach(b => b.classList.remove('active'));
+    this.classList.add('active');
+  };
+  ratingRow.appendChild(btn);
+}
+
+// Task state
+const tasks = {
+  body: { pushups: false, pullups: false, run: false, diet: false },
+  skill: { coding: false, github: false },
+  mind: { read: false, journal: false, noreels: false },
+  sleep: { hrs: false }
+};
+
+function renderTasks() {
+  for (const [sec, keys] of Object.entries(tasks)) {
+    let done = 0, total = Object.keys(keys).length;
+    for (const [key, val] of Object.entries(keys)) {
+      const el = document.getElementById(`chk-${sec}-${key}`);
+      const task = el?.closest('.task');
+      if (el) {
+        el.textContent = val ? '✓' : '';
+        task.classList.toggle('done', val);
+      }
+      if (val) done++;
+    }
+    const badge = document.getElementById(`badge-${sec}`);
+    if (badge) badge.textContent = `${done}/${total}`;
+  }
+}
+
+function toggleTask(sec, key) {
+  tasks[sec][key] = !tasks[sec][key];
+  renderTasks();
+}
+
+function toggleSection(id) {
+  const sec = document.getElementById(`sec-${id}`);
+  sec.classList.toggle('collapsed');
+}
+
+function getCurrentDayData() {
+  return {
+    tasks: JSON.parse(JSON.stringify(tasks)),
+    journal: {
+      built: document.getElementById('j-built').value,
+      learned: document.getElementById('j-learned').value,
+      tomorrow: document.getElementById('j-tomorrow').value
+    },
+    numbers: {
+      pushups: document.getElementById('num-pushups').value,
+      pullups: document.getElementById('num-pullups').value,
+      run: document.getElementById('num-run').value
+    },
+    week: {
+      built: document.getElementById('week-built').value,
+      hard: document.getElementById('week-hard').value,
+      rating: document.querySelector('.rating-btn.active')?.dataset.val || ''
+    }
+  };
+}
+
+function loadDayUI(day) {
+  const data = loadDay(day);
+  // Reset
+  for (const sec of Object.keys(tasks)) {
+    for (const k of Object.keys(tasks[sec])) tasks[sec][k] = false;
+  }
+  document.getElementById('j-built').value = '';
+  document.getElementById('j-learned').value = '';
+  document.getElementById('j-tomorrow').value = '';
+  document.getElementById('num-pushups').value = '';
+  document.getElementById('num-pullups').value = '';
+  document.getElementById('num-run').value = '';
+  document.getElementById('week-built').value = '';
+  document.getElementById('week-hard').value = '';
+  document.querySelectorAll('.rating-btn').forEach(b => b.classList.remove('active'));
+
+  if (data) {
+    // Load tasks
+    for (const [sec, keys] of Object.entries(data.tasks || {})) {
+      for (const [k, v] of Object.entries(keys)) {
+        if (tasks[sec] && k in tasks[sec]) tasks[sec][k] = v;
+      }
+    }
+    if (data.journal) {
+      document.getElementById('j-built').value = data.journal.built || '';
+      document.getElementById('j-learned').value = data.journal.learned || '';
+      document.getElementById('j-tomorrow').value = data.journal.tomorrow || '';
+    }
+    if (data.numbers) {
+      document.getElementById('num-pushups').value = data.numbers.pushups || '';
+      document.getElementById('num-pullups').value = data.numbers.pullups || '';
+      document.getElementById('num-run').value = data.numbers.run || '';
+    }
+    if (data.week) {
+      document.getElementById('week-built').value = data.week.built || '';
+      document.getElementById('week-hard').value = data.week.hard || '';
+      if (data.week.rating) {
+        document.querySelector(`.rating-btn[data-val="${data.week.rating}"]`)?.classList.add('active');
+      }
+    }
+  }
+  renderTasks();
+}
+
+function getDayScore(day) {
+  const data = loadDay(day);
+  if (!data) return null;
+  let done = 0, total = 0;
+  for (const keys of Object.values(data.tasks || {})) {
+    for (const v of Object.values(keys)) { total++; if (v) done++; }
+  }
+  if (total === 0) return null;
+  return done / total;
+}
+
+function buildGrid() {
+  const grid = document.getElementById('dayGrid');
+  grid.innerHTML = '';
+  let fullDays = 0, streak = 0, lastStreak = true;
+
+  for (let i = 1; i <= TOTAL; i++) {
+    const cell = document.createElement('div');
+    cell.className = 'day-cell';
+    cell.textContent = i;
+
+    const score = getDayScore(i);
+    const dayDate = new Date(START); dayDate.setDate(dayDate.getDate() + i - 1);
+    const now = new Date(); now.setHours(0,0,0,0);
+
+    if (i === todayDay) cell.classList.add('today');
+
+    if (dayDate > now) {
+      cell.classList.add('future');
+    } else if (score === null && dayDate < now) {
+      cell.classList.add('missed');
+      lastStreak = false;
+    } else if (score !== null) {
+      if (score === 1) { cell.classList.add('full'); fullDays++; }
+      else if (score > 0) { cell.classList.add('partial'); }
+      else { cell.classList.add('missed'); lastStreak = false; }
+    }
+
+    cell.onclick = () => {
+      if (!cell.classList.contains('future')) {
+        daySelect.value = i;
+        daySelect.dispatchEvent(new Event('change'));
+        window.scrollTo(0, 0);
+      }
+    };
+
+    grid.appendChild(cell);
+  }
+
+  // Calc streak
+  let s = 0;
+  for (let i = todayDay; i >= 1; i--) {
+    const score = getDayScore(i);
+    const dayDate = new Date(START); dayDate.setDate(dayDate.getDate() + i - 1);
+    const now = new Date(); now.setHours(0,0,0,0);
+    if (score && score > 0) s++;
+    else if (dayDate <= now) break;
+  }
+
+  document.getElementById('statDay').textContent = todayDay;
+  document.getElementById('statStreak').textContent = s;
+  document.getElementById('statDone').textContent = fullDays;
+  document.getElementById('progressPct').textContent = Math.round((fullDays / TOTAL) * 100) + '%';
+  document.getElementById('progressFill').style.width = (fullDays / TOTAL * 100) + '%';
+}
+
+function saveDay() {
+  const day = parseInt(daySelect.value);
+  saveData(day, getCurrentDayData());
+  buildGrid();
+  const toast = document.getElementById('toast');
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2000);
+}
+
+// Day change
+daySelect.addEventListener('change', () => {
+  loadDayUI(parseInt(daySelect.value));
+});
+
+// Init
+loadDayUI(todayDay);
+buildGrid();
+renderTasks();
+</script>
+</body>
+</html>
